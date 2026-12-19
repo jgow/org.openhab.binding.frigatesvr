@@ -14,6 +14,7 @@ package org.openhab.binding.mqtt.frigatesvr.internal.helpers;
 
 import java.net.HttpCookie;
 import java.net.URI;
+import java.util.Base64;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
@@ -36,9 +37,8 @@ import org.openhab.core.library.types.RawType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.auth0.jwt.JWT;
-import com.auth0.jwt.exceptions.JWTDecodeException;
-import com.auth0.jwt.interfaces.DecodedJWT;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The {@link mqtt.frigateSVRHTTPHelper} is a helper class providing access to HTTP services
@@ -211,12 +211,11 @@ public class frigateSVRHTTPHelper {
                                 logger.debug("obtained auth token: {}", this.authtok);
 
                                 try {
-                                    DecodedJWT token = JWT.decode(this.authtok);
-                                    this.tokExp = token.getExpiresAt();
+                                    this.tokExp = decodeTokenExpiry(this.authtok);
                                     logger.debug("auth token is valid (exp {})", this.tokExp.toString());
                                     this.authTokValid = true;
                                     rc = true;
-                                } catch (JWTDecodeException k) {
+                                } catch (RuntimeException k) {
                                     // we don't have a valid token anyway; return false
                                     logger.error("auth: token can not be decoded");
                                 }
@@ -240,6 +239,31 @@ public class frigateSVRHTTPHelper {
             logger.error("auth: HTTP helper POST called in unconfigured state (message {})", e.getMessage());
         }
         return rc;
+    }
+
+    /////////////////////////////////////////////////////////////////////////////
+    // decodeTokenExpiry
+    //
+    // Decode the expiry ("exp") claim of a JWT token. The token is only used
+    // as a bearer token, so no signature verification is performed. This
+    // replaces the former com.auth0 JWT.decode() call, whose library required
+    // embedding a private copy of Jackson 2 (not available in openHAB 5.3).
+    //
+    // Throws IllegalArgumentException / Jackson runtime exceptions for
+    // malformed tokens, mirroring the old JWTDecodeException handling.
+
+    private Date decodeTokenExpiry(String token) {
+        String[] segments = token.split("\\.");
+        if (segments.length < 2) {
+            throw new IllegalArgumentException("token does not have a payload segment");
+        }
+        byte[] payload = Base64.getUrlDecoder().decode(segments[1]);
+        JsonNode claims = JsonMapper.builder().build().readTree(payload);
+        JsonNode exp = claims.get("exp");
+        if ((exp == null) || (exp.isNumber() == false)) {
+            throw new IllegalArgumentException("token has no valid expiry claim");
+        }
+        return new Date(exp.asLong() * 1000L);
     }
 
     /////////////////////////////////////////////////////////////////////////////

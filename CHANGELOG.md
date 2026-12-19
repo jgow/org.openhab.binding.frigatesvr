@@ -65,8 +65,8 @@
     - Channels
       - Added:
         - fgEnableCamera: enable camera (switch).
-- Unreleased (openHAB 5.3.0 port):
+- Unreleased (openHAB 5.3.0-SNAPSHOT port):
   - Ported the binding to openHAB 5.3.0; no functional changes.
   - Servlet endpoints now use jakarta.servlet and register via the OSGi HTTP Whiteboard instead of the legacy HttpService (Jetty 9 to 12 migration).
   - HTTP client code updated to the Jetty 12 client API.
-  - Embedded a private copy of Jackson 2 so the bundled java-jwt library keeps working, since the openHAB 5.3 runtime only provides Jackson 3.
+  - Replaced the bundled java-jwt library with a small built-in JWT expiry decoder based on the platform-provided Jackson 3 (the openHAB 5.3 runtime only provides Jackson 3, and no Jackson 3-compatible java-jwt release exists); no embedded third-party JSON libraries remain.

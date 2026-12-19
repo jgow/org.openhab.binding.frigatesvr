@@ -32,6 +32,7 @@ import org.openhab.core.thing.binding.ThingHandler;
 import org.openhab.core.thing.binding.ThingHandlerFactory;
 import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.cm.ConfigurationAdmin;
+import org.osgi.service.component.ComponentContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -56,7 +57,11 @@ public class frigateSVRHandlerFactory extends BaseThingHandlerFactory {
 
     @Activate
     public frigateSVRHandlerFactory(@Reference ConfigurationAdmin cfgAdmin,
-            final @Reference NetworkAddressService networkAddressService) {
+            final @Reference NetworkAddressService networkAddressService, ComponentContext componentContext) {
+        // BaseThingHandlerFactory.activate() initializes the inherited
+        // bundleContext field (and the core service trackers) that we pass on
+        // to the servlet and discovery service registrations.
+        super.activate(componentContext);
         this.services = new frigateSVRServices(bundleContext, cfgAdmin, networkAddressService);
     }
 
