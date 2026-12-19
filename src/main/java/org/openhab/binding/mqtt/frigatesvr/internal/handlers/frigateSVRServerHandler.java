@@ -124,7 +124,7 @@ public class frigateSVRServerHandler extends BaseBridgeHandler
                         frigateSVRChannelState::fromStringMQTT, frigateSVRChannelState::toStringMQTT, false)));
 
         this.networkHelper = new frigateSVRNetworkHelper(services);
-        this.httpServlet = new frigateSVRServlet(services.httpService);
+        this.httpServlet = new frigateSVRServlet(services.bundleContext);
     }
 
     ///////////////////////////////////////////////////////////////////////////

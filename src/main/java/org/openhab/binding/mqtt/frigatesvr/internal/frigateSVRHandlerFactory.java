@@ -35,7 +35,6 @@ import org.osgi.service.cm.ConfigurationAdmin;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
-import org.osgi.service.http.HttpService;
 
 /**
  * The {@link mqtt.frigateSVRHandlerFactory} is responsible for creating things and thing
@@ -56,9 +55,9 @@ public class frigateSVRHandlerFactory extends BaseThingHandlerFactory {
     // Standard stuff...
 
     @Activate
-    public frigateSVRHandlerFactory(final @Reference HttpService httpService, @Reference ConfigurationAdmin cfgAdmin,
+    public frigateSVRHandlerFactory(@Reference ConfigurationAdmin cfgAdmin,
             final @Reference NetworkAddressService networkAddressService) {
-        this.services = new frigateSVRServices(httpService, cfgAdmin, networkAddressService);
+        this.services = new frigateSVRServices(bundleContext, cfgAdmin, networkAddressService);
     }
 
     @Override

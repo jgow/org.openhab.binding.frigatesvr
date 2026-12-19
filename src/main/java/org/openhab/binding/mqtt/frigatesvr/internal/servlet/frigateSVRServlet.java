@@ -19,14 +19,17 @@ import java.util.Hashtable;
 import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
 
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.Servlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
 import org.openhab.binding.mqtt.frigatesvr.internal.helpers.frigateSVRMiscHelper;
-import org.osgi.service.http.HttpService;
+import org.osgi.framework.BundleContext;
+import org.osgi.framework.ServiceRegistration;
+import org.osgi.service.servlet.whiteboard.HttpWhiteboardConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -46,9 +49,9 @@ import org.slf4j.LoggerFactory;
 public class frigateSVRServlet extends HttpServlet {
 
     private Logger logger = LoggerFactory.getLogger(this.getClass());
-    private static final Dictionary<Object, Object> initParameters = new Hashtable<>(Map.of("async-supported", "true"));
     private String pathServletBase = "";
-    protected final HttpService httpService;
+    protected final @Nullable BundleContext bundleContext;
+    private @Nullable ServiceRegistration<Servlet> servletRegistration;
     private String whiteList = "DISABLE";
     private boolean isStarted = false;
     private static ReentrantLock svrMutex = new ReentrantLock();
@@ -61,8 +64,8 @@ public class frigateSVRServlet extends HttpServlet {
     // constructor does not start the servlet, just notes the location of our
     // http service
 
-    public frigateSVRServlet(HttpService httpService) {
-        this.httpService = httpService;
+    public frigateSVRServlet(@Nullable BundleContext bundleContext) {
+        this.bundleContext = bundleContext;
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -101,8 +104,14 @@ public class frigateSVRServlet extends HttpServlet {
 
         svrMutex.lock();
         try {
-            initParameters.put("servlet-name", pathServletBase);
-            httpService.registerServlet(pathServletBase, this, initParameters, httpService.createDefaultHttpContext());
+            Dictionary<String, Object> initParameters = new Hashtable<>(Map.of(
+                    HttpWhiteboardConstants.HTTP_WHITEBOARD_SERVLET_NAME, pathServletBase,
+                    HttpWhiteboardConstants.HTTP_WHITEBOARD_SERVLET_PATTERN, pathServletBase + "/*",
+                    HttpWhiteboardConstants.HTTP_WHITEBOARD_SERVLET_ASYNC_SUPPORTED, true));
+            if (this.bundleContext == null) {
+                throw new IllegalStateException("Bundle context is not available");
+            }
+            this.servletRegistration = this.bundleContext.registerService(Servlet.class, this, initParameters);
             logger.debug("streaming servlet started");
             this.isStarted = true;
         } catch (Exception e) {
@@ -148,9 +157,12 @@ public class frigateSVRServlet extends HttpServlet {
         if (isStarted) {
             try {
                 logger.debug("Stopping and unregistering server");
-                httpService.unregister(pathServletBase);
+                if (this.servletRegistration != null) {
+                    this.servletRegistration.unregister();
+                    this.servletRegistration = null;
+                }
                 isStarted = false;
-            } catch (IllegalArgumentException e) {
+            } catch (IllegalStateException e) {
                 logger.warn("Unregistration of servlet failed:{}", e.getMessage());
             }
         }
@@ -163,10 +175,6 @@ public class frigateSVRServlet extends HttpServlet {
             strm.Cleanup();
         });
         handlers.clear();
-
-        // close us out
-
-        this.destroy();
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -177,8 +185,8 @@ public class frigateSVRServlet extends HttpServlet {
 
     @SuppressWarnings("null")
     @Override
-    protected void doPost(@Nullable HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        if (CheckRequest(req, resp) == true) {
+    protected void doPost(@Nullable HttpServletRequest req, @Nullable HttpServletResponse resp) throws IOException {
+        if ((req != null) && (resp != null) && CheckRequest(req, resp) == true) {
             String relPath = frigateSVRMiscHelper.StripLeadingSlash(req.getPathInfo());
             handlers.forEach(strm -> {
                 if (strm.canPost(relPath)) {
@@ -199,9 +207,9 @@ public class frigateSVRServlet extends HttpServlet {
     // the Frigate server or the cameras
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+    protected void doGet(@Nullable HttpServletRequest req, @Nullable HttpServletResponse resp) throws IOException {
 
-        if (CheckRequest(req, resp) == true) {
+        if ((req != null) && (resp != null) && CheckRequest(req, resp) == true) {
 
             String relPath = frigateSVRMiscHelper.StripLeadingSlash((req.getPathInfo()));
             handlers.forEach(strm -> {
@@ -222,8 +230,8 @@ public class frigateSVRServlet extends HttpServlet {
     // Handle the DELETE method - used for the Frigate API forwarder
 
     @Override
-    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        if (CheckRequest(req, resp) == true) {
+    protected void doDelete(@Nullable HttpServletRequest req, @Nullable HttpServletResponse resp) throws IOException {
+        if ((req != null) && (resp != null) && CheckRequest(req, resp) == true) {
 
             String relPath = frigateSVRMiscHelper.StripLeadingSlash((req.getPathInfo()));
             handlers.forEach(strm -> {

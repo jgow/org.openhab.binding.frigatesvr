@@ -46,7 +46,6 @@ import org.openhab.core.io.transport.mqtt.MqttBrokerConnection;
 import org.openhab.core.io.transport.mqtt.MqttMessageSubscriber;
 import org.openhab.core.library.types.DecimalType;
 import org.openhab.core.library.types.OnOffType;
-import org.openhab.core.library.types.OpenClosedType;
 import org.openhab.core.thing.Bridge;
 import org.openhab.core.thing.ChannelUID;
 import org.openhab.core.thing.Thing;
@@ -397,7 +396,7 @@ public class frigateSVRCameraHandler extends BaseThingHandler
         // Required for frigate re-streams
 
         this.networkHelper = new frigateSVRNetworkHelper(services);
-        this.httpServlet = new frigateSVRServlet(services.httpService);
+        this.httpServlet = new frigateSVRServlet(services.bundleContext);
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -549,8 +548,7 @@ public class frigateSVRCameraHandler extends BaseThingHandler
                 updateState(channelUID.getId(), s.state);
             } else {
                 if (s.commandable) {
-                    if ((command instanceof OnOffType) || (command instanceof OpenClosedType)
-                            || (command instanceof DecimalType)) {
+                    if ((command instanceof OnOffType) || (command instanceof DecimalType)) {
                         this.Channels.get(channelUID.getId()).state = (State) command;
                         String payload = ((@NonNull frigateSVRChannelState) this.Channels.get(channelUID.getId()))
                                 .toMQTT();

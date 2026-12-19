@@ -23,10 +23,10 @@ import java.util.concurrent.TimeoutException;
 import org.eclipse.jdt.annotation.NonNull;
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
+import org.eclipse.jetty.client.ContentResponse;
 import org.eclipse.jetty.client.HttpClient;
-import org.eclipse.jetty.client.api.ContentResponse;
-import org.eclipse.jetty.client.api.Request;
-import org.eclipse.jetty.client.util.StringContentProvider;
+import org.eclipse.jetty.client.Request;
+import org.eclipse.jetty.client.StringRequestContent;
 import org.eclipse.jetty.http.HttpHeader;
 import org.eclipse.jetty.http.HttpMethod;
 import org.eclipse.jetty.http.HttpStatus;
@@ -98,7 +98,9 @@ public class frigateSVRHTTPHelper {
             sslContextFactory.setEndpointIdentificationAlgorithm(null);
         }
 
-        this.client = new HttpClient(sslContextFactory);
+        HttpClient client = new HttpClient();
+        client.setSslContextFactory(sslContextFactory);
+        this.client = client;
 
         try {
             this.client.start();
@@ -189,9 +191,9 @@ public class frigateSVRHTTPHelper {
         try {
             Request request = ((@NonNull HttpClient) this.client).POST(buildURL("api/login"));
             request.timeout(timeout, TimeUnit.MILLISECONDS);
-            request.header(HttpHeader.CONTENT_TYPE, MimeTypes.Type.APPLICATION_JSON.asString());
-            request.header(HttpHeader.AUTHORIZATION, "Basic");
-            request.content(new StringContentProvider(
+            request.headers(h -> h.put(HttpHeader.CONTENT_TYPE, MimeTypes.Type.APPLICATION_JSON.asString()));
+            request.headers(h -> h.put(HttpHeader.AUTHORIZATION, "Basic"));
+            request.body(new StringRequestContent(MimeTypes.Type.APPLICATION_JSON.asString(),
                     String.format("{\"user\":\"%s\",\"password\":\"%s\"}", this.username, this.password)));
             logger.debug("Content:{}",
                     String.format("{\"user\":\"%s\",\"password\":\"%s\"}", this.username, this.password));
@@ -301,7 +303,7 @@ public class frigateSVRHTTPHelper {
         // and then have to
 
         if (this.authNeeded) {
-            request.header(HttpHeader.AUTHORIZATION, "Bearer " + this.authtok);
+            request.headers(h -> h.put(HttpHeader.AUTHORIZATION, "Bearer " + this.authtok));
         }
         request.timeout(timeout, TimeUnit.MILLISECONDS);
         if (CheckAuthState()) {
@@ -383,11 +385,11 @@ public class frigateSVRHTTPHelper {
         try {
             Request request = ((@NonNull HttpClient) this.client).POST(buildURL(call));
             request.method(HttpMethod.POST);
-            request.header(HttpHeader.ACCEPT, "application/json");
+            request.headers(h -> h.put(HttpHeader.ACCEPT, "application/json"));
             request.timeout(timeout, TimeUnit.MILLISECONDS);
             if (payload != null) {
                 String bt = (bodyType == null) ? "text/plain" : bodyType;
-                request.content(new StringContentProvider(payload), bt);
+                request.body(new StringRequestContent(bt, payload));
             }
             ContentResponse response = SendFrigateRequest(request);
             if (response.getStatus() == HttpStatus.OK_200) {

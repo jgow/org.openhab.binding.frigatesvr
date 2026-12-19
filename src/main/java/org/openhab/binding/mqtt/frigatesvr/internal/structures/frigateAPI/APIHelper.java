@@ -74,8 +74,8 @@ public class APIHelper {
     /// TriggerEvent
     ///
     /// Calls the triggerEvent API to create a new event.
-    ///
-    ///
+    /// 
+    /// 
 
     public ResultStruct TriggerEvent(String camera, String label, String payload) {
 

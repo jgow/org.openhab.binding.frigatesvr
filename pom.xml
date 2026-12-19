@@ -5,7 +5,7 @@
   <parent>
     <groupId>org.openhab.addons.bundles</groupId>
     <artifactId>org.openhab.addons.reactor.bundles</artifactId>
-    <version>5.2.2</version>
+    <version>5.3.0-SNAPSHOT</version>
   </parent>
 
   <artifactId>org.openhab.binding.mqtt.frigatesvr</artifactId>
@@ -22,6 +22,21 @@
       <groupId>com.auth0</groupId>
       <artifactId>java-jwt</artifactId>
       <version>4.5.1</version>
+      <scope>compile</scope>
+    </dependency>
+    <!-- java-jwt 4.x requires Jackson 2, which is not available in the
+         openHAB 5.3 runtime (Jackson 3 only); embed a private copy so the
+         bundled java-jwt classes resolve within this bundle. -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-core</artifactId>
+      <version>${jackson2.version}</version>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>${jackson2.version}</version>
       <scope>compile</scope>
     </dependency>
   </dependencies>

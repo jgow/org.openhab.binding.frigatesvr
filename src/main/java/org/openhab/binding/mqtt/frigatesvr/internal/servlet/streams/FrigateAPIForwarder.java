@@ -17,14 +17,14 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Enumeration;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
-import org.eclipse.jetty.client.api.ContentResponse;
-import org.eclipse.jetty.client.api.Request;
-import org.eclipse.jetty.client.util.StringContentProvider;
+import org.eclipse.jetty.client.ContentResponse;
+import org.eclipse.jetty.client.Request;
+import org.eclipse.jetty.client.StringRequestContent;
 import org.eclipse.jetty.http.HttpField;
 import org.eclipse.jetty.http.HttpHeader;
 import org.eclipse.jetty.http.HttpMethod;
@@ -112,7 +112,8 @@ public class FrigateAPIForwarder extends HTTPHandler {
                     @Nullable
                     Enumeration<String> values = req.getHeaders(header);
                     while (values.hasMoreElements()) {
-                        request.header(header, values.nextElement());
+                        String value = values.nextElement();
+                        request.headers(h -> h.put(header, value));
                     }
                 }
             }
@@ -122,7 +123,7 @@ public class FrigateAPIForwarder extends HTTPHandler {
 
             // send it
 
-            request.content(new StringContentProvider(bs.toString()));
+            request.body(new StringRequestContent(bs.toString()));
 
             ContentResponse response = this.helper.SendFrigateRequest(request);
             // ContentResponse response = request.method(HttpMethod.POST).send();
@@ -175,7 +176,8 @@ public class FrigateAPIForwarder extends HTTPHandler {
                     @Nullable
                     Enumeration<String> values = req.getHeaders(header);
                     while (values.hasMoreElements()) {
-                        request.header(header, values.nextElement());
+                        String value = values.nextElement();
+                        request.headers(h -> h.put(header, value));
                     }
                 }
             }
@@ -233,7 +235,8 @@ public class FrigateAPIForwarder extends HTTPHandler {
                     @Nullable
                     Enumeration<String> values = req.getHeaders(header);
                     while (values.hasMoreElements()) {
-                        request.header(header, values.nextElement());
+                        String value = values.nextElement();
+                        request.headers(h -> h.put(header, value));
                     }
                 }
             }
@@ -245,7 +248,7 @@ public class FrigateAPIForwarder extends HTTPHandler {
 
             // send it
 
-            request.content(new StringContentProvider(bs.toString()));
+            request.body(new StringRequestContent(bs.toString()));
             // ContentResponse response = request.method(HttpMethod.DELETE).send();
             ContentResponse response = this.helper.SendFrigateRequest(request);
 

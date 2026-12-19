@@ -14,9 +14,10 @@
 package org.openhab.binding.mqtt.frigatesvr.internal.structures;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
+import org.eclipse.jdt.annotation.Nullable;
 import org.openhab.core.net.NetworkAddressService;
+import org.osgi.framework.BundleContext;
 import org.osgi.service.cm.ConfigurationAdmin;
-import org.osgi.service.http.HttpService;
 
 /**
  * The {@link mqtt.frigateSVRServices} contains service objects passed down through the handler factory
@@ -26,13 +27,13 @@ import org.osgi.service.http.HttpService;
 
 @NonNullByDefault
 public class frigateSVRServices {
-    public final HttpService httpService;
+    public final @Nullable BundleContext bundleContext;
     public final ConfigurationAdmin cfgAdmin;
     public final NetworkAddressService addressService;
 
-    public frigateSVRServices(HttpService httpService, ConfigurationAdmin cfgAdmin,
+    public frigateSVRServices(@Nullable BundleContext bundleContext, ConfigurationAdmin cfgAdmin,
             NetworkAddressService addressService) {
-        this.httpService = httpService;
+        this.bundleContext = bundleContext;
         this.cfgAdmin = cfgAdmin;
         this.addressService = addressService;
     }
