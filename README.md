@@ -396,13 +396,13 @@ On Linux, the steps are:
 
 - `git clone https://github.com/openhab/openhab-addons.git`
 - `cd openhab-addons/bundles`
-- `git submodule add https://github.com/jgow/org.openhab.binding.mqtt.frigatesvr.git`
+- `git submodule add https://github.com/jgow/org.openhab.binding.frigatesvr.git`
 - `cd ..`
 - `vi bundles/pom.xml`   (note the build version, add the `<module>org.openhab.binding.mqtt.frigatesvr</module>` to the module section and save.
-- `vi bundles/org.openhab.binding.mqtt.frigatesvr/pom.xml` (check that the version matches above, change to ensure that it is)
-- `mvn clean install -pl :org.openhab.binding.mqtt.frigatesvr`
+- `vi bundles/org.openhab.binding.frigatesvr/pom.xml` (check that the version matches above, change to ensure that it is)
+- `mvn clean install -pl :org.openhab.binding.frigatesvr`
 
-Once the build is complete, the .jar will be found in bundles/org.openhab.binding.mqtt.frigatesvr/target. Copy this .jar to the add-ons directory on your running openHAB environment. Enjoy.
+Once the build is complete, the .jar will be found in bundles/org.openhab.binding.frigatesvr/target. Copy this .jar to the add-ons directory on your running openHAB environment. Enjoy.
 
 # Releases
 
