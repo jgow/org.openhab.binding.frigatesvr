@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<thing:thing-descriptions bindingId="mqtt"
+<thing:thing-descriptions bindingId="frigatesvr"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xmlns:thing="https://openhab.org/schemas/thing-description/v1.0.0"
 	xsi:schemaLocation="https://openhab.org/schemas/thing-description/v1.0.0 https://openhab.org/schemas/thing-description-1.0.0.xsd">
@@ -8,7 +8,7 @@
 	<thing-type id="frigateCamera">
 
 		<supported-bridge-type-refs>
-			<bridge-type-ref id="frigateServer"/>
+			<bridge-type-ref id="frigateServer" bindingId="frigatesvr"/>
 		</supported-bridge-type-refs>
 
 		<label>@text/thing.label.camera</label>
@@ -87,7 +87,7 @@
 			<property name="thingTypeVersion">9</property>
 		</properties>
 		<representation-property>uid</representation-property>
-		<config-description-ref uri="thing-type:mqtt:Camera"/>
+		<config-description-ref uri="thing-type:frigatesvr:frigateCamera"/>
 	</thing-type>
 
 	<!-- Channels -->

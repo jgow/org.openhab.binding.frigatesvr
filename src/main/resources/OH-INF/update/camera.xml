@@ -3,10 +3,10 @@
 	xmlns:update="https://openhab.org/schemas/update-description/v1.0.0"
 	xsi:schemaLocation="https://openhab.org/schemas/update-description/v1.0.0 https://openhab.org/schemas/update-description-1.0.0.xsd">
 
-	<thing-type uid="mqtt:frigateCamera">
+	<thing-type uid="frigatesvr:frigateCamera">
 		<instruction-set targetVersion="9">
 			<add-channel id="fgCameraEnable">
-				<type>mqtt:switch</type>
+				<type>frigatesvr:switch</type>
 				<label>Enable camera</label>
 			</add-channel>
 		</instruction-set>

@@ -12,21 +12,21 @@
  */
 package org.openhab.binding.mqtt.frigatesvr.internal;
 
-import static org.openhab.binding.mqtt.MqttBindingConstants.BINDING_ID;
-
 import java.util.Set;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.openhab.core.thing.ThingTypeUID;
 
 /**
- * The {@link mqtt.frigateSVRBindingConstants} class defines common constants, which are
+ * The {@link frigateSVRBindingConstants} class defines common constants, which are
  * used across the whole binding.
  *
  * @author J Gow - Initial contribution
  */
 @NonNullByDefault
 public class frigateSVRBindingConstants {
+
+    public static final String BINDING_ID = "frigatesvr";
 
     // We support two Thing types - a camera (representing a single Frigate camera feed) and
     // a server (representing the instance of the Frigate server itself).

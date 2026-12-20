@@ -31,7 +31,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The {@link mqtt.frigateSVRChannelState} maintains the state of a channel and provides a series of
+ * The {@link frigateSVRChannelState} maintains the state of a channel and provides a series of
  * converter functions to go between MQTT topic/JSON payloads and OH states.
  * Basically because Java can't do function pointers properly, if at all.
  *

@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import org.eclipse.jdt.annotation.NonNullByDefault;
 
 /**
- * The {@link mqtt.frigateSVRServerState} is a structure passed between a running server thing and
+ * The {@link frigateSVRServerState} is a structure passed between a running server thing and
  * the supported cameras, providing status and configuration information
  *
  * @author J Gow - Initial contribution

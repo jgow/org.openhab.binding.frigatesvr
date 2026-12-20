@@ -15,7 +15,7 @@ package org.openhab.binding.mqtt.frigatesvr.internal.structures;
 import org.eclipse.jdt.annotation.NonNullByDefault;
 
 /**
- * The {@link mqtt.frigateSVRConfiguration} class contains fields mapping thing configuration parameters.
+ * The {@link frigateSVRConfiguration} class contains fields mapping thing configuration parameters.
  *
  * @author J Gow - Initial contribution
  */

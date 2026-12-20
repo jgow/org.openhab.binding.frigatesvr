@@ -20,7 +20,7 @@ import org.osgi.framework.BundleContext;
 import org.osgi.service.cm.ConfigurationAdmin;
 
 /**
- * The {@link mqtt.frigateSVRServices} contains service objects passed down through the handler factory
+ * The {@link frigateSVRServices} contains service objects passed down through the handler factory
  *
  * @author J Gow - Initial contribution
  */

@@ -38,14 +38,14 @@ import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
 /**
- * The {@link mqtt.frigateSVRHandlerFactory} is responsible for creating things and thing
+ * The {@link frigateSVRHandlerFactory} is responsible for creating things and thing
  * handlers.
  *
  * @author J Gow - Initial contribution
  */
 
 @NonNullByDefault
-@Component(configurationPid = "mqtt:frigateCamera", service = ThingHandlerFactory.class)
+@Component(service = ThingHandlerFactory.class)
 public class frigateSVRHandlerFactory extends BaseThingHandlerFactory {
 
     // private static HttpClient httpClient = new HttpClient(); // common HTTP client

@@ -38,7 +38,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The {@link mqtt.frigateSVRFFmpegHelper} is a helper class allowing ffmpeg to re-stream
+ * The {@link frigateSVRFFmpegHelper} is a helper class allowing ffmpeg to re-stream
  * the H264 streams coming from Frigate to MJPEG, in order that they can be displayed on
  * openHAB UIs
  *

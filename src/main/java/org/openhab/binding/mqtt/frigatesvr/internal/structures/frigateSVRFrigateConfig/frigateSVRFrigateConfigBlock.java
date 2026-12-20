@@ -23,7 +23,7 @@ import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 
 /**
- * The {@link mqtt.frigateSVRConfiguration} class contains mappings to the
+ * The {@link frigateSVRConfiguration} class contains mappings to the
  * Frigate SVR config block
  *
  * @author J Gow - Initial contribution

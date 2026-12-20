@@ -22,7 +22,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
 /**
- * The {@link mqtt.frigateSVRFrigateConfiguration} provides a management class
+ * The {@link frigateSVRFrigateConfiguration} provides a management class
  * for the Frigate server configuration, and provides member functions to allow
  * for extraction of key values
  *

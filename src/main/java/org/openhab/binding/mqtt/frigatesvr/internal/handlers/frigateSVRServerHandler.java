@@ -61,7 +61,7 @@ import org.slf4j.LoggerFactory;
 import com.google.gson.Gson;
 
 /**
- * The {@link mqtt.frigateSVRHandler} is responsible for handling commands, which are
+ * The {@link frigateSVRHandler} is responsible for handling commands, which are
  * sent to one of the channels.
  *
  * @author J Gow - Initial contribution

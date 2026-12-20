@@ -18,7 +18,7 @@ import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 
 /**
- * The {@link mqtt.frigateSVRServerMQTTBlock} class contains fields mapping Frigate
+ * The {@link frigateSVRServerMQTTBlock} class contains fields mapping Frigate
  * configuration parameters from the MQTT block.
  *
  * @author J Gow - Initial contribution

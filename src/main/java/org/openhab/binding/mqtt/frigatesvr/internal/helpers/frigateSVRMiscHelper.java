@@ -16,7 +16,7 @@ import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
 
 /**
- * The {@link mqtt.frigateSVRMiscHelper} provides miscellaneous utility functions
+ * The {@link frigateSVRMiscHelper} provides miscellaneous utility functions
  *
  * @author J Gow - Initial contribution
  */

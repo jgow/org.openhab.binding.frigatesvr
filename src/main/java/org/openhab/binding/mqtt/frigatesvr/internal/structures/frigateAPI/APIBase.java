@@ -27,7 +27,7 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 
 /**
- * The {@link mqtt.frigateSVRConfiguration} class contains mappings to the
+ * The {@link frigateSVRConfiguration} class contains mappings to the
  * Frigate SVR config block
  *
  * @author J Gow - Initial String camTopicPrefix = topicPrefix + "/" + cam + "/" + MQTT_CAMACTIONRESULT;

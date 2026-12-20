@@ -15,7 +15,7 @@ package org.openhab.binding.mqtt.frigatesvr.internal.handlers;
 import org.eclipse.jdt.annotation.NonNullByDefault;
 
 /**
- * The {@link mqtt.frigateSVRActionProcessor} is an Interface used by the
+ * The {@link frigateSVRActionProcessor} is an Interface used by the
  * ThingAction processor mechanism.
  * Since v3.x, the Camera and Server things no longer have a common base
  * class. This somewhat complicates the ThingActions where some have

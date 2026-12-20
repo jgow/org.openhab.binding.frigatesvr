@@ -8,8 +8,8 @@
     <version>5.3.0-SNAPSHOT</version>
   </parent>
 
-  <artifactId>org.openhab.binding.mqtt.frigatesvr</artifactId>
-  <name>openHAB Add-ons :: Bundles :: MQTT frigateSVR Binding</name>
+  <artifactId>org.openhab.binding.frigatesvr</artifactId>
+  <name>openHAB Add-ons :: Bundles :: frigateSVR Binding</name>
 
   <dependencies>
     <dependency>
@@ -19,4 +19,21 @@
       <scope>provided</scope>
     </dependency>
   </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.karaf.tooling</groupId>
+        <artifactId>karaf-maven-plugin</artifactId>
+        <version>${karaf.version}</version>
+        <executions>
+          <execution>
+            <id>karaf-feature-verification</id>
+            <!-- disabled for the per-bundle build due to cross-binding reference to MQTT -->
+            <!-- it will be verified in features/openhab-addons/pom.xml -->
+            <phase>none</phase>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>

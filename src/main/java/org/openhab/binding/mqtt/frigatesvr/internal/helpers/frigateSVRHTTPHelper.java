@@ -41,7 +41,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The {@link mqtt.frigateSVRHTTPHelper} is a helper class providing access to HTTP services
+ * The {@link frigateSVRHTTPHelper} is a helper class providing access to HTTP services
  *
  * @author J Gow - Initial contribution
  */

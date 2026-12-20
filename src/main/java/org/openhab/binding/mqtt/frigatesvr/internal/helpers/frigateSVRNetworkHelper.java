@@ -22,7 +22,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The {@link mqtt.frigateSVRNetworkHelper} provides some useful information
+ * The {@link frigateSVRNetworkHelper} provides some useful information
  * relating to the host system
  *
  * @author J Gow - Initial contribution

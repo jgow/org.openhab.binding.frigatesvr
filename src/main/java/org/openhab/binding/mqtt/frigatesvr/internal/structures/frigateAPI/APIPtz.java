@@ -22,7 +22,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The {@link mqtt.frigateSVRConfiguration} class contains mappings to the
+ * The {@link frigateSVRConfiguration} class contains mappings to the
  * Frigate SVR config block
  *
  * @author J Gow - Initial contribution

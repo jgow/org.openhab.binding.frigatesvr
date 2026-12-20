@@ -67,7 +67,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 /**
- * The {@link mqtt.frigateSVRHandler} is responsible for handling commands, which are
+ * The {@link frigateSVRHandler} is responsible for handling commands, which are
  * sent to one of the channels.
  *
  * @author J Gow - Initial contribution
