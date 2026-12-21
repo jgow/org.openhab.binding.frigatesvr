@@ -70,5 +70,6 @@
   - Servlet endpoints now use jakarta.servlet and register via the OSGi HTTP Whiteboard instead of the legacy HttpService (Jetty 9 to 12 migration).
   - HTTP client code updated to the Jetty 12 client API.
   - Replaced the bundled java-jwt library with a small built-in JWT expiry decoder based on the platform-provided Jackson 3 (the openHAB 5.3 runtime only provides Jackson 3, and no Jackson 3-compatible java-jwt release exists); no embedded third-party JSON libraries remain.
+  - Converted API forwarder to asynchronous operation in order to facilitate download of large clips from Frigate.
   - BREAKING CHANGES:  
     - Moved the binding to its own namespace 'frigatesvr' (at the suggestion of the MQTT binding maintainer) Note that this may require the re-creation of Things. The binding will now show up distinct from MQTT, rather than as a 'child' of the MQTT binding.
