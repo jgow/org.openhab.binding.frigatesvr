@@ -17,8 +17,13 @@ import java.util.ArrayList;
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
 
+import jakarta.servlet.AsyncContext;
 import jakarta.servlet.Servlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -60,6 +65,16 @@ public class frigateSVRServlet extends HttpServlet {
 
     private ArrayList<HTTPHandler> handlers = new ArrayList<HTTPHandler>();
 
+    // Executor used to dispatch requests to handlers that opt in to
+    // asynchronous processing (isAsync() == true). It is created on
+    // StartServer and shut down on StopServer.
+
+    private @Nullable ExecutorService asyncExecutor;
+
+    private enum AsyncOp {
+        GET, POST, DELETE
+    }
+
     ///////////////////////////////////////////////////////////////////////////
     // constructor does not start the servlet, just notes the location of our
     // http service
@@ -92,6 +107,17 @@ public class frigateSVRServlet extends HttpServlet {
 
         this.handlers.clear(); // start empty
         this.handlers = handlers;
+
+        // (re)create the async executor. StopServer shuts it down, and the
+        // same servlet instance may be started again after a reconfigure.
+
+        if ((this.asyncExecutor == null) || this.asyncExecutor.isShutdown()) {
+            this.asyncExecutor = Executors.newCachedThreadPool(r -> {
+                Thread t = new Thread(r, "frigatesvr-async");
+                t.setDaemon(true);
+                return t;
+            });
+        }
 
         // The svrMutex serves a different purpose despite use of 'synchronized'. For some reason,
         // on occasion, if two threads in two different 'things' try to create servlets at the
@@ -168,6 +194,22 @@ public class frigateSVRServlet extends HttpServlet {
         }
         svrMutex.unlock();
 
+        // stop accepting new async work and give any in-flight transfers a
+        // moment to drain before tearing the handlers down underneath them.
+
+        if (this.asyncExecutor != null) {
+            this.asyncExecutor.shutdown();
+            try {
+                if (!this.asyncExecutor.awaitTermination(2, TimeUnit.SECONDS)) {
+                    this.asyncExecutor.shutdownNow();
+                }
+            } catch (InterruptedException e) {
+                this.asyncExecutor.shutdownNow();
+                Thread.currentThread().interrupt();
+            }
+            this.asyncExecutor = null;
+        }
+
         // don't do this until the server has stopped, otherwise someone in
         // the middle of get() could cause concurrent access issues.
 
@@ -190,10 +232,14 @@ public class frigateSVRServlet extends HttpServlet {
             String relPath = frigateSVRMiscHelper.StripLeadingSlash(req.getPathInfo());
             handlers.forEach(strm -> {
                 if (strm.canPost(relPath)) {
-                    try {
-                        strm.Poster(req, resp, relPath);
-                    } catch (IOException e) {
-                        logger.warn("POST from ffmpeg failed: stream path: {}", strm.pathfromFF);
+                    if (strm.isAsync()) {
+                        DispatchAsync(req, resp, strm, relPath, AsyncOp.POST);
+                    } else {
+                        try {
+                            strm.Poster(req, resp, relPath);
+                        } catch (IOException e) {
+                            logger.warn("POST from ffmpeg failed: stream path: {}", strm.pathfromFF);
+                        }
                     }
                 }
             });
@@ -214,10 +260,14 @@ public class frigateSVRServlet extends HttpServlet {
             String relPath = frigateSVRMiscHelper.StripLeadingSlash((req.getPathInfo()));
             handlers.forEach(strm -> {
                 if (strm.canAccept(relPath)) {
-                    try {
-                        strm.Getter(req, resp, relPath);
-                    } catch (IOException e) {
-                        logger.warn("getter failed for stream at path: {}", strm.pathfromFF);
+                    if (strm.isAsync()) {
+                        DispatchAsync(req, resp, strm, relPath, AsyncOp.GET);
+                    } else {
+                        try {
+                            strm.Getter(req, resp, relPath);
+                        } catch (IOException e) {
+                            logger.warn("getter failed for stream at path: {}", strm.pathfromFF);
+                        }
                     }
                 }
             });
@@ -236,13 +286,92 @@ public class frigateSVRServlet extends HttpServlet {
             String relPath = frigateSVRMiscHelper.StripLeadingSlash((req.getPathInfo()));
             handlers.forEach(strm -> {
                 if (strm.canDelete(relPath)) {
-                    try {
-                        strm.Deleter(req, resp, relPath);
-                    } catch (IOException e) {
-                        logger.warn("deleter failed for stream at path: {}", strm.pathfromFF);
+                    if (strm.isAsync()) {
+                        DispatchAsync(req, resp, strm, relPath, AsyncOp.DELETE);
+                    } else {
+                        try {
+                            strm.Deleter(req, resp, relPath);
+                        } catch (IOException e) {
+                            logger.warn("deleter failed for stream at path: {}", strm.pathfromFF);
+                        }
                     }
                 }
             });
+        }
+    }
+
+    /////////////////////////////////////////////////////////////////
+    // DispatchAsync
+    //
+    // Start a servlet async context and hand the request to an
+    // asynchronous handler on the executor. The handler owns the
+    // AsyncContext and must complete it; if anything goes wrong before
+    // the handler takes over, we complete the context ourselves so
+    // that the request can never hang.
+
+    private void DispatchAsync(HttpServletRequest req, HttpServletResponse resp, HTTPHandler strm, String relPath,
+            AsyncOp op) {
+
+        ExecutorService executor = this.asyncExecutor;
+        if (executor == null) {
+            logger.warn("async dispatch requested but executor is not running for path: {}", relPath);
+            return;
+        }
+
+        AsyncContext ac;
+        try {
+            ac = req.startAsync(req, resp);
+            // no timeout: large downloads must not be cut short by the container
+            ac.setTimeout(0);
+        } catch (IllegalStateException e) {
+            logger.warn("could not start async context for path {}: {}", relPath, e.getMessage());
+            return;
+        }
+
+        try {
+            executor.submit(() -> {
+                try {
+                    switch (op) {
+                        case GET:
+                            strm.GetterAsync(ac, req, resp, relPath);
+                            break;
+                        case POST:
+                            strm.PosterAsync(ac, req, resp, relPath);
+                            break;
+                        case DELETE:
+                            strm.DeleterAsync(ac, req, resp, relPath);
+                            break;
+                    }
+                } catch (Throwable t) {
+                    logger.warn("async handler failed for stream at path: {}", strm.pathfromFF);
+                    CompleteQuietly(ac, resp);
+                }
+            });
+        } catch (RejectedExecutionException e) {
+            logger.warn("async executor rejected request for path: {}", relPath);
+            CompleteQuietly(ac, resp);
+        }
+    }
+
+    /////////////////////////////////////////////////////////////////
+    // CompleteQuietly
+    //
+    // Error fallback for the async dispatch path: send a generic error
+    // if nothing has been written to the client yet, then always make
+    // sure the async context is completed.
+
+    private void CompleteQuietly(AsyncContext ac, HttpServletResponse resp) {
+        try {
+            if (!resp.isCommitted()) {
+                resp.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            }
+        } catch (IOException | IllegalStateException e) {
+            // response already broken or committed; nothing to do
+        }
+        try {
+            ac.complete();
+        } catch (IllegalStateException e) {
+            // already completed by the handler
         }
     }
 

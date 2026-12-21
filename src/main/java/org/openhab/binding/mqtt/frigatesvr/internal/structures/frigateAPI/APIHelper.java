@@ -28,12 +28,11 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
 /**
- * The {@link APIHelper} class contains mappings to the
- * Frigate SVR config block
+ * The {@link APIHelper} class contains mappings to the Frigate SVR config block
+ * This is a layer between the HTTPHelper and the Frigate API. It will eventually
+ * replace the APIBase hierarchy for the ThingActions.
  *
- * @author J Gow - This is a layer between the HTTPHelper and the Frigate API. It will
- *         eventually replace the APIBase hierarchy for the ThingActions while
- *         provid
+ * @author J Gow - Initial contribution
  */
 @NonNullByDefault
 public class APIHelper {

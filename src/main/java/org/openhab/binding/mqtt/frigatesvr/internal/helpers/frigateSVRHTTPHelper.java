@@ -27,6 +27,7 @@ import org.eclipse.jdt.annotation.Nullable;
 import org.eclipse.jetty.client.ContentResponse;
 import org.eclipse.jetty.client.HttpClient;
 import org.eclipse.jetty.client.Request;
+import org.eclipse.jetty.client.Response;
 import org.eclipse.jetty.client.StringRequestContent;
 import org.eclipse.jetty.http.HttpHeader;
 import org.eclipse.jetty.http.HttpMethod;
@@ -362,6 +363,50 @@ public class frigateSVRHTTPHelper {
         } else {
             throw new ExecutionException("Unauthorized", new Error("Unauthorized"));
         }
+    }
+
+    public boolean isAuthNeeded() {
+        return this.authNeeded;
+    }
+
+    ////////////////////////////////////////////////////////////////////////////
+    // RenewAuth
+    //
+    // Invalidate the current token and force a re-login. Used by the API
+    // forwarder's asynchronous path when the server returns a 401. This is a
+    // blocking call and should be run on a worker thread, never on a Jetty
+    // client callback thread.
+
+    public boolean RenewAuth() {
+        this.authTokValid = false;
+        return CheckAuthState();
+    }
+
+    ////////////////////////////////////////////////////////////////////////////
+    // SendFrigateRequestAsync
+    //
+    // Asynchronous counterpart of SendFrigateRequest. The request is sent and
+    // the response is streamed to the supplied listener as it arrives, so
+    // that arbitrarily large response bodies (recordings, exports, ...) can
+    // pass through the proxy with constant memory. Note that we deliberately
+    // use the *idle* timeout rather than the total timeout: the idle timer is
+    // reset for every chunk received, so a long download is not killed while
+    // the total timeout would abort it.
+
+    public void SendFrigateRequestAsync(Request request, Response.Listener listener) throws ExecutionException {
+
+        if (this.authNeeded) {
+            request.headers(h -> h.put(HttpHeader.AUTHORIZATION, "Bearer " + this.authtok));
+        }
+        request.idleTimeout(timeout, TimeUnit.MILLISECONDS);
+
+        // CheckAuthState may perform a blocking re-login; the caller runs on a
+        // worker thread (the servlet async executor) so this is acceptable.
+
+        if (!CheckAuthState()) {
+            throw new ExecutionException("Unauthorized", new Error("Unauthorized"));
+        }
+        request.send(listener);
     }
 
     ////////////////////////////////////////////////////////////////////////////

@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
+import jakarta.servlet.AsyncContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -125,6 +126,56 @@ public class HTTPHandler {
 
     public boolean canDelete(String pathInfo) {
         return false;
+    }
+
+    /////////////////////////////////////////////////////////////////////////
+    // isAsync
+    //
+    // Must return true if the handler implements the *Async variants of
+    // Getter/Poster/Deleter below. When true, the servlet starts a servlet
+    // asynchronous context and dispatches the request to the handler on an
+    // executor thread; the handler is then responsible for completing the
+    // AsyncContext when the response is finished. Handlers that do not
+    // override this continue to use the synchronous path unchanged.
+
+    public boolean isAsync() {
+        return false;
+    }
+
+    /////////////////////////////////////////////////////////////////////////
+    // PosterAsync
+    //
+    // Asynchronous variant of Poster. Only called if isAsync() returns true.
+    // The implementation must complete the supplied AsyncContext when done.
+
+    public void PosterAsync(AsyncContext ac, HttpServletRequest req, HttpServletResponse resp, String pathInfo)
+            throws IOException {
+        resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+        ac.complete();
+    }
+
+    /////////////////////////////////////////////////////////////////////////
+    // GetterAsync
+    //
+    // Asynchronous variant of Getter. Only called if isAsync() returns true.
+    // The implementation must complete the supplied AsyncContext when done.
+
+    public void GetterAsync(AsyncContext ac, HttpServletRequest req, HttpServletResponse resp, String pathInfo)
+            throws IOException {
+        resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+        ac.complete();
+    }
+
+    /////////////////////////////////////////////////////////////////////////
+    // DeleterAsync
+    //
+    // Asynchronous variant of Deleter. Only called if isAsync() returns true.
+    // The implementation must complete the supplied AsyncContext when done.
+
+    public void DeleterAsync(AsyncContext ac, HttpServletRequest req, HttpServletResponse resp, String pathInfo)
+            throws IOException {
+        resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+        ac.complete();
     }
 
     ////////////////////////////////////////////////////////////////////////
