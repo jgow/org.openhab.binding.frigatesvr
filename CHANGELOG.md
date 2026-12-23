@@ -65,7 +65,7 @@
     - Channels
       - Added:
         - fgEnableCamera: enable camera (switch).
-- Version 4.0 - (openHAB 5.3.0-SNAPSHOT port); scheduled for release when openHAB 5.3.0 goes GA:
+- Version 4.0 - (openHAB 5.3.0):
   - Ported the binding to openHAB 5.3.0; no functional changes.
   - Servlet endpoints now use jakarta.servlet and register via the OSGi HTTP Whiteboard instead of the legacy HttpService (Jetty 9 to 12 migration).
   - HTTP client code updated to the Jetty 12 client API.

@@ -20,7 +20,10 @@ The binding supports:
 
 ## Versions:
 
-See CHANGELOG.md. Note BREAKING CHANGES in v3.x from previous versions. These may require you to re-create your Things, but once this is complete and the new channels linked, the binding should work as before, with enhancements!
+See CHANGELOG.md.
+
+- BREAKING CHANGES in v3.x from previous versions. These may require you to re-create your Things, but once this is complete and the new channels linked, the binding should work as before, with enhancements!
+- BREAKING CHANGES in v4.x from previous vversions: Moved the binding to its own namespace 'frigatesvr' (at the suggestion of the MQTT binding maintainer) Note that this may require the re-creation of Things. The binding will now show up distinct from MQTT, rather than as a 'child' of the MQTT binding. This may need the Things recreating.
 
 ## Philosophy
 
