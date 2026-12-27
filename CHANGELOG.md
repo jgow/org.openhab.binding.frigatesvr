@@ -73,3 +73,6 @@
   - Converted API forwarder to asynchronous operation in order to facilitate download of large clips from Frigate.
   - BREAKING CHANGES:  
     - Moved the binding to its own namespace 'frigatesvr' (at the suggestion of the MQTT binding maintainer) Note that this may require the re-creation of Things. The binding will now show up distinct from MQTT, rather than as a 'child' of the MQTT binding.
+- Version 4.01
+  - Fixed fgCurLicencePlate as it was incorrectly pointing to fgPrevLicencePlate typeId.
+  - Updated documentation; cleaned up to reflect the new binding namespace in v4.0

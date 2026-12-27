@@ -56,7 +56,7 @@ Frigate does all of the 'heavy lifting', including the object detection. An open
 
 This binding operates a little differently to some other bindings - this is down to the nature of the split API provided by Frigate. Most of the useful information is provided by Frigate across an MQTT channel; some via an HTTP-based API. Just to make things awkward, there is no easy way to link the incoming MQTT messages with a specific Frigate instance. There is the 'clientID' field in the Frigate configuration, but this requires a-priori knowledge and limits autoconfiguration/discovery somewhat. Similarly, without aggressive network scanning it would be difficult to automatically detect Frigate servers, even on the local network.
 
-Thus, this binding sits on top of the MQTT bridge binding - as most of the key communication is via MQTT. As openHAB provides a useful HTTP client, this architecture saves implementing a separate MQTT client with an additional connection to the broker while preserving the links between the instance of the server 'thing' and the camera 'things' handled by it.
+Thus, this binding has a dependency on the MQTT bridge binding - as most of the key communication is via MQTT. As openHAB provides a useful HTTP client, this architecture saves implementing a separate MQTT client with an additional connection to the broker while preserving the links between the instance of the server 'thing' and the camera 'things' handled by it.
 
 So this binding provides two 'Thing' types that are able to talk to each other - a server 'Thing' and a camera 'Thing'. The relationship between the two is one to many: i.e. one server 'Thing' can support multiple camera 'Things'. This represents the Frigate installation: the server 'Thing' represents the Frigate server instance itself (but not the cameras). The camera 'Thing' represents a Frigate camera, and each Frigate server 'thing' can support one or more Frigate camera 'Things'.
 
@@ -88,8 +88,8 @@ _It is important to note that frigateCamera 'things' can not be instantiated alo
 ## Creation of Things
 
 - In Things, click on the + sign and select ‘MQTT Binding’. From there, ensure you have an ‘MQTT Broker’ Thing created and online.
-- Then, from Things, click on ‘MQTT Binding’. An option to add ‘frigateSVR Server’ should appear. Click on this to create the Server Thing, add the URL to your Frigate server and select the MQTT Broker thing created in step 1 as the 'Parent Bridge". When saved, the frigate Server Thing should be online.
-- From Things, click on ‘MQTT Binding’. You should then see the ‘frigateSVR Camera’ option appear.You can either click on this to create a Camera Thing manually (selecting the frigateSVR Server Thing from step 2 as the Parent Bridge), or, if you select ‘Scan’, you should see the autodiscovered cameras supported by your Frigate server appear - these then can be added by clicking on each of them
+- Then, from Things, click on the '+' sign, then select ‘frigateSVR Binding’. Two options will be visible, 'frigateSVR Server' and 'frigateSVR Camera'. Select the option to add ‘frigateSVR Server’ to create the Server Thing, add the URL to your Frigate server and select the MQTT Broker thing created in step 1 as the 'Parent Bridge". When saved, the frigate Server Thing should be online.
+- From Things, click on the '+' icon, select the ‘frigateSVR Binding’ and then select ‘Scan’, you should see the autodiscovered cameras supported by your Frigate server appear - these then can be added by clicking on each of them in turn and configuring. Alternatively. the ‘frigateSVR Camera’ option can be used to manually create a camera (selecting the frigateSVR Server Thing from step 2 as the Parent Bridge).
 
 **NOTE** if you attempt to create the Things directly from the Frigate binding, you will get a message saying “No thing types can be added with this binding". You will find the Frigate SVR server and camera Things under the MQTT binding, as the frigateSVR Server Thing is a Bridge that is a child of an MQTT Broker, and frigateSVR Camera Things are children of a Server Thing.
 
@@ -387,11 +387,11 @@ Conventional openHAB wisdom is to fork the complete add-on repository and work f
 
 - Change to an empty directory in which you want to build.
 - Clone the openhab-addons repository from openHAB
-- Using 'git submodule', import the FrigateSVR repository into the 'bundles' subdirectory of the openhab-addons directory, keeping the org.openhab.binding.mqtt.frigatesvr directory name (I guess you could use 'git subtree' if you wished?).
+- Using 'git submodule', import the FrigateSVR repository into the 'bundles' subdirectory of the openhab-addons directory, keeping the org.openhab.binding.frigatesvr directory name (I guess you could use 'git subtree' if you wished?).
 - Open the openhab-addons/bundles/pom.xml file in an editor:
   - Firstly check the version number at the top of the file in the `<parent>` hierarchy - do not change this but copy it somewhere.
-  - In the `<modules>` section, add `<module>org.openhab.binding.mqtt.frigatesvr</module>`
-- Open the bundles/org.openhab.binding.mqtt.frigatesvr/pom.xml
+  - In the `<modules>` section, add `<module>org.openhab.binding.frigatesvr</module>`
+- Open the bundles/org.openhab.binding.frigatesvr/pom.xml
   - Check the version in the `<parent>` hierarchy. If it is not the same as that noted earlier from the bundles/pom.xml file, then change it so that it is (it most likely will not be as openHAB develops). If the numbers are not the same you will get a build error. Save file if changed
 - In the openhab-addons directory, start the build.
 

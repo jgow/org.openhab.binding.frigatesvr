@@ -79,7 +79,7 @@
 			<channel id="fgCurMotionlessCount" typeId="fgCurMotionlessCount"/>
 			<channel id="fgCurPositionChanges" typeId="fgCurPositionChanges"/>
 			<channel id="fgCurMaxSeverity" typeId="fgCurMaxSeverity"/>
-			<channel id="fgCurLicencePlate" typeId="fgPrevLicencePlate"/>
+			<channel id="fgCurLicencePlate" typeId="fgCurLicencePlate"/>
 			<channel id="fgActionLastFrame" typeId="fgActionLastFrame"/>
 			<channel id="fgActionEventThumbnail" typeId="fgActionEventThumbnail"/>
 		</channels>
