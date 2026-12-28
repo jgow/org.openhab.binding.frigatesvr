@@ -91,8 +91,6 @@ _It is important to note that frigateCamera 'things' can not be instantiated alo
 - Then, from Things, click on the '+' sign, then select ‘frigateSVR Binding’. Two options will be visible, 'frigateSVR Server' and 'frigateSVR Camera'. Select the option to add ‘frigateSVR Server’ to create the Server Thing, add the URL to your Frigate server and select the MQTT Broker thing created in step 1 as the 'Parent Bridge". When saved, the frigate Server Thing should be online.
 - From Things, click on the '+' icon, select the ‘frigateSVR Binding’ and then select ‘Scan’, you should see the autodiscovered cameras supported by your Frigate server appear - these then can be added by clicking on each of them in turn and configuring. Alternatively. the ‘frigateSVR Camera’ option can be used to manually create a camera (selecting the frigateSVR Server Thing from step 2 as the Parent Bridge).
 
-**NOTE** if you attempt to create the Things directly from the Frigate binding, you will get a message saying “No thing types can be added with this binding". You will find the Frigate SVR server and camera Things under the MQTT binding, as the frigateSVR Server Thing is a Bridge that is a child of an MQTT Broker, and frigateSVR Camera Things are children of a Server Thing.
-
 ## Discovery
 
 Autodiscovery of your cameras (through use of the 'scan' button on the UI) is supported.
